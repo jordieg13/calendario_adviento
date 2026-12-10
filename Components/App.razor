@@ -1,0 +1,15 @@
+@using Microsoft.AspNetCore.Components.Routing
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Calendario de Adviento · Mariana</title>
+    <link href="/calendario.css" rel="stylesheet" />
+</head>
+<body>
+    <Router AppAssembly="typeof(App).Assembly">
+        <Found Context="ruta"><RouteView RouteData="ruta" /></Found>
+    </Router>
+</body>
+</html>

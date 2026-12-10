@@ -1,0 +1,122 @@
+@page "/"
+@page "/carta/{Dia:int}"
+@page "/carta/{Dia:int}/abrir"
+@inject Cartas Cartas
+@inject NavigationManager Navegacion
+@using System.Globalization
+@using System.Collections.Generic
+@using System.Linq
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+<div class="advent">
+    <header class="top">
+        <span class="brand"> <b>♡</b></span>
+        <span class="small">navidad · 2026</span>
+    </header>
+    <main>
+        <section class="hero">
+            <div class="orn" aria-hidden="true">✧ ♡ ✧</div>
+            <h1>Calendario de <i>Adviento</i></h1>
+            <p>24 sobres, un orgasmo auditivo cada día.</p>
+        </section>
+        <div class="layout">
+            <section class="board">
+                <div class="sectionhead">
+                    <h2>Sobres ASMR sorpresa</h2>
+                </div>
+<div class="grid">
+    @foreach (var d in Enumerable.Range(1,24))
+    {
+        <a href="@($"/carta/{d}#detalle")" class="day p@((d-1+(d-1)/6)%6)" aria-controls="detalle" aria-label="@($"Día {d}, {(Disponible(d) ? "disponible" : "cerrado")}")" data-selected="@(d==dia ? "true" : "false")">
+        <span class="n">@d.ToString("00")</span>
+            <svg class="fold" viewBox="0 0 120 90" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 90 54 44 M120 90 66 44" stroke="currentColor" fill="none"/>
+                <path d="M0 0 56 51 Q60 55 64 51 L120 0" fill="#fff" fill-opacity=".18" stroke="currentColor"/>
+            </svg>
+        @if (Cartas.TienePortada(d))
+        {
+            <img src="@($"/portadas/dia-{d:00}.jpg")" alt="" />
+        }
+        else 
+        {
+            <span class="seal">@Sellos[(d-1)%5]</span>
+        }
+        @if (!Disponible(d))
+        {
+            <span class="mini">
+                <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" aria-hidden="true">
+                    <rect x="4" y="8" width="10" height="8" rx="2"/>
+                    <path d="M6 8V5a3 3 0 0 1 6 0v3"/>
+                </svg>
+            </span>
+        }
+        </a>
+    }
+</div>
+</section>
+<section class="panel" id="detalle" aria-live="polite">
+<h2>Día @dia</h2>
+<div class="print">
+<span class="tape"></span>
+<div class="scene">
+@if (abierta && Cartas.FotoDisponible(dia) is not null)
+{
+    <img class="foto-recuerdo" 
+        src="@($"/recuerdo/{dia}")"
+        alt="@($"Recuerdo del día {dia}")" />
+}
+else if (true)
+{
+    <img class="foto-previa"
+    src="@($"/previas/dia-01.jpg")"
+    alt="@($"Vista previa de la carta del día {dia}")" />
+}
+
+</div>
+</div>
+                <h3>@(abierta ? "Love you babe ♡" : Disponible(dia) ? "Tu sorpresa te espera" : "Una sorpresa guardada")</h3>
+                @if (abierta)
+                {
+                    <p style="white-space: pre-wrap;">
+                        @((MarkupString)Cartas.Mensaje(dia))
+                    </p>
+                }
+                else if (Disponible(dia))
+                {
+                    <p>Ya puedes descubrir la sorpresa de hoy.</p>
+                }
+                else
+                {
+                    <p>Este sobre se abre el @dia de diciembre.</p>
+                }
+@if (abierta && Cartas.AudioDisponible(dia) is not null)
+{
+    <audio controls preload="none"
+           aria-label="@($"Nota de voz del día {dia}")"
+           src="@($"/audio/{dia}")"
+           style="width: 100%; margin-bottom: 1rem;">
+    </audio>
+}
+@if (Disponible(dia))
+{
+    <a class="open" href="@(abierta ? $"/carta/{dia}#detalle" : $"/carta/{dia}/abrir#detalle")">@(abierta ? "Cerrar sobre" : "Abrir sobre")</a>
+}
+else
+{
+    <span class="locktext">Sobre cerrado</span>
+}
+</section>
+</div>
+</main>
+<footer class="foot">
+    <i>Hecho con cariño por Marsandi</i>
+    <span aria-hidden="true">♡</span>
+</footer>
+</div>
+@code {
+    [Parameter] public int? Dia { get; set; }
+    private int dia => Math.Clamp(Dia ?? (Cartas.Hoy.DayNumber - new DateOnly(2026,12,1).DayNumber + 1), 1, 24);
+    private bool abierta => Dia == dia && Disponible(dia) && new Uri(Navegacion.Uri).AbsolutePath.TrimEnd('/').EndsWith("/abrir", StringComparison.Ordinal);
+    private bool Disponible(int d) => Cartas.Disponible(d);
+    private static readonly string[] Sellos = {"♥","✧","♥","✷","✧"};
+}
